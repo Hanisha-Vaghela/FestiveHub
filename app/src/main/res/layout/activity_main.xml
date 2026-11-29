@@ -43,14 +43,14 @@
             android:textSize="@dimen/_28sdp"
             android:textStyle="bold" />
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/_6sdp"
-            android:gravity="center"
-            android:text="Discover • Register • Celebrate"
-            android:textColor="@color/splash_tagline"
-            android:textSize="@dimen/_12sdp" />
+<!--        <TextView-->
+<!--            android:layout_width="wrap_content"-->
+<!--            android:layout_height="wrap_content"-->
+<!--            android:layout_marginTop="@dimen/_6sdp"-->
+<!--            android:gravity="center"-->
+<!--            android:text="Discover • Register • Celebrate"-->
+<!--            android:textColor="@color/splash_tagline"-->
+<!--            android:textSize="@dimen/_12sdp" />-->
     </LinearLayout>
 
     <!-- Bottom: loading spinner -->
