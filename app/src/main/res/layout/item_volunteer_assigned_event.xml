@@ -1,85 +1,96 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
+<com.google.android.material.card.MaterialCardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:orientation="vertical">
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:cardBackgroundColor="@color/white"
+    app:cardCornerRadius="20dp"
+    app:cardElevation="0dp"
+    app:strokeWidth="1dp"
+    app:strokeColor="#E8E4D4"
+    android:layout_marginBottom="14dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
+        android:orientation="vertical">
 
         <ImageView
             android:id="@+id/volunteer_assigned_event_Image"
-            android:layout_width="70dp"
-            android:layout_height="70dp"
-            android:contentDescription="Event image"
+            android:layout_width="match_parent"
+            android:layout_height="140dp"
             android:scaleType="centerCrop"
-            tools:src="@android:drawable/ic_menu_gallery" />
+            android:src="@drawable/navratri_event"
+            android:contentDescription="Event banner" />
 
         <LinearLayout
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
-            android:layout_weight="1"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:padding="14dp">
 
             <TextView
                 android:id="@+id/volunteer_assigned_event_Category"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="CULTURAL FEST"
-                android:textColor="@color/green"
-                android:textSize="12sp"
-                android:textStyle="bold" />
+                android:textSize="11sp"
+                android:textColor="#4E5A2A"
+                android:textStyle="bold"
+                android:background="#E9EFD0"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="4dp" />
 
             <TextView
                 android:id="@+id/volunteer_assigned_event_Title"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:ellipsize="end"
-                android:maxLines="2"
-                android:text="Navratri Garba Night"
-                android:textColor="@color/black"
-                android:textSize="16sp"
-                android:textStyle="bold" />
+                android:text="Event Title"
+                android:textSize="18sp"
+                android:textColor="#222A0C"
+                android:textStyle="bold"
+                android:layout_marginTop="8dp" />
 
             <TextView
                 android:id="@+id/volunteer_assigned_event_DateLocation"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:ellipsize="end"
-                android:maxLines="2"
-                android:text="Oct 15, 2026 • SG Highway, Ahmedabad"
-                android:textColor="#777777"
-                android:textSize="13sp" />
+                android:text="Date • Location"
+                android:textSize="13sp"
+                android:textColor="#77765F"
+                android:layout_marginTop="4dp" />
 
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:layout_marginTop="12dp">
+
+                <TextView
+                    android:id="@+id/volunteer_assigned_event_RegisteredCount"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:text="Registered: --"
+                    android:textSize="13sp"
+                    android:textColor="#222A0C"
+                    android:layout_weight="1"
+                    android:textStyle="bold" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/volunteer_assigned_event_btnDetails"
+                    android:layout_width="wrap_content"
+                    android:layout_height="40dp"
+                    android:text="Details  ›"
+                    android:textAllCaps="false"
+                    android:textColor="#2F3B0F"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    app:backgroundTint="#E9EFD0"
+                    app:cornerRadius="20dp" />
+            </LinearLayout>
         </LinearLayout>
     </LinearLayout>
-
-    <TextView
-        android:id="@+id/volunteer_assigned_event_RegisteredCount"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
-        android:text="Registered: 00"
-        android:textColor="@color/black"
-        android:textSize="14sp"
-        android:textStyle="bold" />
-
-    <Button
-        android:id="@+id/volunteer_assigned_event_btnDetails"
-        android:layout_width="match_parent"
-        android:layout_height="48dp"
-        android:layout_marginTop="10dp"
-        android:backgroundTint="@color/green"
-        android:text="View Details"
-        android:textAllCaps="false"
-        android:textColor="@color/white"
-        android:textSize="15sp" />
-
-</LinearLayout>
+</com.google.android.material.card.MaterialCardView>

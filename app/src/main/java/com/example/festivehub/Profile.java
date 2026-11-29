@@ -149,6 +149,7 @@ public class Profile extends AppCompatActivity {
                 btnAdmin.setVisibility(View.VISIBLE);
             }
             if ("volunteer".equalsIgnoreCase(currentUserRole)) {
+                findViewById(R.id.profile_events_title).setVisibility(View.GONE);
                 if (rvRegistered != null) rvRegistered.setVisibility(View.GONE);
                 if (tvNoEvents != null) tvNoEvents.setVisibility(View.GONE);
             }

@@ -14,6 +14,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.firestore.AggregateSource;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 
@@ -35,7 +36,7 @@ public class VolunteerHomeScreen extends AppCompatActivity {
 
     FirebaseFirestore db;
     final ArrayList<EventList> upcomingEvents = new ArrayList<>();
-    final Map<String, Long> emptyCounts = new HashMap<>();
+    final Map<String, Long> counts = new HashMap<>(); // eventId -> registered users
     VolunteerAssignedEvents.EventsAdapter adapter;
 
     @Override
@@ -56,7 +57,7 @@ public class VolunteerHomeScreen extends AppCompatActivity {
 
         db = FirebaseFirestore.getInstance();
 
-        adapter = new VolunteerAssignedEvents.EventsAdapter(upcomingEvents, emptyCounts, event -> {
+        adapter = new VolunteerAssignedEvents.EventsAdapter(upcomingEvents, counts, event -> {
             Intent intent = new Intent(VolunteerHomeScreen.this, VolunteerEventDetails.class);
             intent.putExtra("eventId", event.getId());
             startActivity(intent);
@@ -132,6 +133,7 @@ public class VolunteerHomeScreen extends AppCompatActivity {
                         }
 
                         upcomingEvents.clear();
+                        counts.clear();
                         Set<String> seenIds = new HashSet<>();
 
                         for (DocumentSnapshot eventDoc : allEventsSnap.getDocuments()) {
@@ -157,7 +159,24 @@ public class VolunteerHomeScreen extends AppCompatActivity {
                             rvUpcoming.setVisibility(View.VISIBLE);
                         }
                         adapter.notifyDataSetChanged();
+
+                        // Load the number of registered users for each assigned event
+                        for (EventList event : upcomingEvents) {
+                            loadRegisteredCount(event.getId());
+                        }
                     });
         });
+    }
+
+    private void loadRegisteredCount(String eventId) {
+        db.collection("events").document(eventId).collection("registrations")
+                .count().get(AggregateSource.SERVER)
+                .addOnSuccessListener(snapshot -> {
+                    counts.put(eventId, snapshot.getCount());
+                    adapter.notifyDataSetChanged();
+                })
+                .addOnFailureListener(e -> Toast.makeText(this,
+                        "Couldn't load registered count: " + e.getMessage(),
+                        Toast.LENGTH_SHORT).show());
     }
 }
