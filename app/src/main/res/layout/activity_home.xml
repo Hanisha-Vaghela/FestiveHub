@@ -85,8 +85,8 @@
 
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardBanner"
-            android:layout_width="78dp"
-            android:layout_height="86dp"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/_110sdp"
             android:layout_marginHorizontal="@dimen/_20sdp"
             android:layout_marginTop="@dimen/_12sdp"
             android:visibility="gone"
