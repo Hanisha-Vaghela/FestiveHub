@@ -16,7 +16,6 @@ import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
-import com.google.firebase.firestore.SetOptions;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -70,21 +69,27 @@ public class EditProfile extends AppCompatActivity {
         // Save stays disabled until data is loaded, so blank fields can't overwrite it
         btnSave.setEnabled(false);
 
-        db.collection("users").document(user.getUid()).get()
-                .addOnSuccessListener(doc -> {
+        db.collection(UserProfile.COLLECTION).document(user.getUid()).get()
+                .addOnSuccessListener(this, doc -> {
+                    if (!doc.exists()) {
+                        // Create the full document (with a role) before allowing edits
+                        UserProfile.repair(user)
+                                .addOnSuccessListener(this, unused -> loadProfile(fillFields))
+                                .addOnFailureListener(this, this::loadFailed);
+                        return;
+                    }
                     if (fillFields) {
-                        String name = doc.getString("name");
-                        String mobile = doc.getString("mobile");
-                        if (name != null) etName.setText(name);
-                        if (mobile != null) etMobile.setText(mobile);
+                        etName.setText(UserProfile.text(doc, UserProfile.NAME));
+                        etMobile.setText(UserProfile.contact(doc));
                     }
                     btnSave.setEnabled(true);
                 })
-                .addOnFailureListener(e -> {
-                    Toast.makeText(this, "Couldn't load profile: " + e.getMessage(),
-                            Toast.LENGTH_LONG).show();
-                    finish();
-                });
+                .addOnFailureListener(this, this::loadFailed);
+    }
+
+    private void loadFailed(Exception e) {
+        Toast.makeText(this, "Couldn't load profile: " + e.getMessage(), Toast.LENGTH_LONG).show();
+        finish();
     }
 
     private void saveProfile() {
@@ -104,13 +109,19 @@ public class EditProfile extends AppCompatActivity {
 
         setSaving(true);
 
-        // merge() changes only these fields, so role and createdAt stay as they are
+        // update() changes only these fields, so role, createdAt and the image stay as they are.
+        // It also never creates a new (incomplete) document.
         Map<String, Object> data = new HashMap<>();
-        data.put("name", name);
-        data.put("mobile", mobile);
+        data.put(UserProfile.UID, user.getUid());
+        data.put(UserProfile.NAME, name);
+        data.put(UserProfile.CONTACT, mobile);
+        data.put(UserProfile.MOBILE, mobile);
+        if (user.getEmail() != null) {
+            data.put(UserProfile.EMAIL, user.getEmail());
+        }
 
-        db.collection("users").document(user.getUid())
-                .set(data, SetOptions.merge())
+        db.collection(UserProfile.COLLECTION).document(user.getUid())
+                .update(data)
                 .addOnSuccessListener(unused -> {
                     updateNameInRegistrations(name);
                     Toast.makeText(this, "Profile updated", Toast.LENGTH_SHORT).show();

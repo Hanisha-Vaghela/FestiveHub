@@ -2,6 +2,7 @@ package com.example.festivehub;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.Log;
 import android.util.Patterns;
 import android.widget.Button;
 import android.widget.EditText;
@@ -89,6 +90,12 @@ public class Login extends AppCompatActivity {
         db.collection("users").document(user.getUid()).get()
                 .addOnSuccessListener(doc -> {
                     String role = doc.exists() ? doc.getString("role") : null;
+
+                    // Complete old or partial profiles in the background; navigation doesn't wait
+                    if (UserProfile.needsRepair(doc, user)) {
+                        UserProfile.repair(user).addOnFailureListener(
+                                e -> Log.w("Login", "Profile repair failed", e));
+                    }
 
                     if ("admin".equalsIgnoreCase(role)) {
                         navigateTo(Home.class, "Welcome Admin");

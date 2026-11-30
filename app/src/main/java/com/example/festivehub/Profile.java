@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -12,6 +13,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.bumptech.glide.Glide;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.DocumentSnapshot;
@@ -33,6 +35,8 @@ public class Profile extends AppCompatActivity {
     ArrayList<EventList> registeredEvents = new ArrayList<>();
     RegisteredEventAdapter adapter;
     String currentUserRole = "user";
+    private ImageView ivAvatar;
+    private boolean repairTried = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -41,6 +45,7 @@ public class Profile extends AppCompatActivity {
 
         tvBack = findViewById(R.id.profile_back);
         tvAvatar = findViewById(R.id.profile_avatar);
+        ivAvatar = findViewById(R.id.profile_avatar_image);
         tvName = findViewById(R.id.profile_name);
         tvEmail = findViewById(R.id.profile_email);
         tvMobile = findViewById(R.id.profile_mobile);
@@ -70,6 +75,10 @@ public class Profile extends AppCompatActivity {
         }
         if (btnLogout != null) {
             btnLogout.setOnClickListener(v -> {
+                if (registeredListener != null) {
+                    registeredListener.remove(); // avoids a permission error after sign out
+                    registeredListener = null;
+                }
                 auth.signOut();
                 Toast.makeText(this, "Logged out", Toast.LENGTH_SHORT).show();
                 goToLogin();
@@ -92,7 +101,8 @@ public class Profile extends AppCompatActivity {
         super.onResume();
         FirebaseUser user = auth.getCurrentUser();
         if (user != null) {
-            loadProfile(user.getUid());
+            repairTried = false;
+            loadProfile(user);
         }
     }
 
@@ -134,32 +144,65 @@ public class Profile extends AppCompatActivity {
         if (tvAvatar != null) tvAvatar.setText(name.isEmpty() ? "?" : name.substring(0, 1).toUpperCase());
     }
 
-    private void loadProfile(String uid) {
-        db.collection("users").document(uid).get().addOnSuccessListener(doc -> {
-            if (!doc.exists()) return;
+    private void loadProfile(FirebaseUser user) {
+        db.collection(UserProfile.COLLECTION).document(user.getUid()).get()
+                .addOnSuccessListener(this, doc -> {
+                    if (doc.exists()) {
+                        showProfile(doc);
+                    }
+                    if (UserProfile.needsRepair(doc, user) && !repairTried) {
+                        repairTried = true;
+                        repairProfile(user);
+                    }
+                })
+                .addOnFailureListener(this, e -> Toast.makeText(this,
+                        "Couldn't load profile: " + e.getMessage(), Toast.LENGTH_LONG).show());
+    }
 
-            String name = doc.getString("name");
-            String mobile = doc.getString("mobile");
-            String role = doc.getString("role");
-            if (role != null && !role.isEmpty()) {
-                currentUserRole = role;
-            }
+    // Adds missing fields (or the whole document), then shows the saved result
+    private void repairProfile(FirebaseUser user) {
+        UserProfile.repair(user)
+                .addOnSuccessListener(this, unused -> loadProfile(user))
+                .addOnFailureListener(this, e -> Toast.makeText(this,
+                        "Couldn't complete profile: " + e.getMessage(), Toast.LENGTH_LONG).show());
+    }
 
-            if ("admin".equalsIgnoreCase(currentUserRole) && btnAdmin != null) {
-                btnAdmin.setVisibility(View.VISIBLE);
-            }
-            if ("volunteer".equalsIgnoreCase(currentUserRole)) {
-                findViewById(R.id.profile_events_title).setVisibility(View.GONE);
-                if (rvRegistered != null) rvRegistered.setVisibility(View.GONE);
-                if (tvNoEvents != null) tvNoEvents.setVisibility(View.GONE);
-            }
-            if (name != null && !name.isEmpty()) {
-                setName(name);
-            }
-            if (mobile != null && !mobile.isEmpty() && tvMobile != null) {
-                tvMobile.setText(mobile);
-            }
-        });
+    private void showProfile(DocumentSnapshot doc) {
+        String name = UserProfile.text(doc, UserProfile.NAME);
+        String email = UserProfile.text(doc, UserProfile.EMAIL);
+        String contact = UserProfile.contact(doc);
+        String role = UserProfile.text(doc, UserProfile.ROLE);
+
+        if (!role.isEmpty()) {
+            currentUserRole = role;
+        }
+        if (btnAdmin != null) {
+            btnAdmin.setVisibility("admin".equalsIgnoreCase(currentUserRole) ? View.VISIBLE : View.GONE);
+        }
+        if ("volunteer".equalsIgnoreCase(currentUserRole)) {
+            findViewById(R.id.profile_events_title).setVisibility(View.GONE);
+            if (rvRegistered != null) rvRegistered.setVisibility(View.GONE);
+            if (tvNoEvents != null) tvNoEvents.setVisibility(View.GONE);
+        }
+
+        // Missing values keep the defaults set by showBasicInfo()
+        if (!name.isEmpty()) setName(name);
+        if (!email.isEmpty() && tvEmail != null) tvEmail.setText(email);
+        if (tvMobile != null) tvMobile.setText(contact.isEmpty() ? "Not added" : contact);
+
+        showProfileImage(UserProfile.text(doc, UserProfile.IMAGE_URL));
+    }
+
+    // The first letter stays visible behind the photo if there is no image or it fails to load
+    private void showProfileImage(String url) {
+        if (ivAvatar == null) return;
+        if (url.isEmpty()) {
+            Glide.with(this).clear(ivAvatar);
+            ivAvatar.setVisibility(View.GONE);
+            return;
+        }
+        ivAvatar.setVisibility(View.VISIBLE);
+        Glide.with(this).load(url).circleCrop().into(ivAvatar);
     }
 
     private void loadRegisteredEvents(String uid) {

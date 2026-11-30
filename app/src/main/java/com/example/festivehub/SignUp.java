@@ -13,6 +13,7 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 
@@ -123,13 +124,18 @@ public class SignUp extends AppCompatActivity {
                     if (task.isSuccessful() && auth.getCurrentUser() != null) {
                         String uid = auth.getCurrentUser().getUid();
                         Map<String, Object> userData = new HashMap<>();
-                        userData.put("name", nameText);
-                        userData.put("email", cleanEmail);
-                        userData.put("mobile", mobileText);
-                        userData.put("role", roleValue);
-                        userData.put("createdAt", FieldValue.serverTimestamp());
+                        userData.put(UserProfile.UID, uid);
+                        userData.put(UserProfile.NAME, nameText);
+                        userData.put(UserProfile.EMAIL, cleanEmail);
+                        userData.put(UserProfile.CONTACT, mobileText);
+                        userData.put(UserProfile.MOBILE, mobileText); // used by event registration
+                        userData.put(UserProfile.IMAGE_URL, "");
+                        userData.put(UserProfile.ROLE, roleValue);
+                        userData.put(UserProfile.CREATED_AT, FieldValue.serverTimestamp());
 
-                        FirebaseFirestore.getInstance().collection("users").document(uid).set(userData)
+                        // The Auth UID is the document ID, so each user has only one document
+                        FirebaseFirestore.getInstance().collection(UserProfile.COLLECTION)
+                                .document(uid).set(userData)
                                 .addOnSuccessListener(unused -> {
                                     Toast.makeText(SignUp.this, "Account created successfully!", Toast.LENGTH_SHORT).show();
                                     Class<?> nextScreen = "volunteer".equals(roleValue)
@@ -140,15 +146,31 @@ public class SignUp extends AppCompatActivity {
                                     startActivity(intent);
                                     finish();
                                 })
-                                .addOnFailureListener(e -> {
-                                    signupbtn.setEnabled(true);
-                                    Toast.makeText(SignUp.this, "Failed to save profile: " + e.getMessage(), Toast.LENGTH_LONG).show();
-                                });
+                                .addOnFailureListener(e -> removeIncompleteAccount(e));
                     } else {
                         signupbtn.setEnabled(true);
                         String reason = task.getException() != null ? task.getException().getMessage() : "Unknown error";
                         Toast.makeText(SignUp.this, "Registration Failed: " + reason, Toast.LENGTH_LONG).show();
                     }
                 });
+    }
+
+    // The profile couldn't be saved: remove the new login too, so the user can sign up
+    // again with the same email and keep the role they choose
+    private void removeIncompleteAccount(Exception saveError) {
+        String message = "Failed to save profile: " + saveError.getMessage();
+        FirebaseUser newUser = auth.getCurrentUser();
+        if (newUser == null) {
+            signupbtn.setEnabled(true);
+            Toast.makeText(this, message, Toast.LENGTH_LONG).show();
+            return;
+        }
+        newUser.delete().addOnCompleteListener(task -> {
+            if (!task.isSuccessful()) {
+                auth.signOut(); // Login will complete the profile later
+            }
+            signupbtn.setEnabled(true);
+            Toast.makeText(this, message, Toast.LENGTH_LONG).show();
+        });
     }
 }
