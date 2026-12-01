@@ -127,6 +127,7 @@ public class Home extends AppCompatActivity {
     }
 
     // "Hello, <first name>!" from the saved profile
+    // jay patel kishorbhai
     private void loadGreeting() {
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
         if (user == null) {

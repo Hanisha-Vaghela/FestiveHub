@@ -5,85 +5,106 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:layout_marginBottom="12dp"
     app:cardBackgroundColor="@color/white"
     app:cardCornerRadius="20dp"
     app:cardElevation="0dp"
-    app:strokeWidth="1dp"
     app:strokeColor="#E8E4D4"
-    android:layout_marginBottom="12dp">
+    app:strokeWidth="1dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:padding="14dp"
-        android:gravity="center_vertical">
+        android:orientation="vertical">
 
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            app:cardBackgroundColor="@color/white"
-            app:cardCornerRadius="36dp"
-            app:cardElevation="0dp"
-            app:strokeWidth="0dp"
-            app:strokeColor="#E8E4D4">
-
-            <ImageView
-                android:id="@+id/reg_image"
-                android:layout_width="72dp"
-                android:layout_height="72dp"
-                android:scaleType="centerCrop"
-                android:src="@drawable/navratri_event"
-                android:contentDescription="Event banner" />
-        </com.google.android.material.card.MaterialCardView>
+        <ImageView
+            android:id="@+id/reg_image"
+            android:layout_width="match_parent"
+            android:layout_height="140dp"
+            android:contentDescription="Event banner"
+            android:scaleType="centerCrop"
+            tools:src="@drawable/navratri_event" />
 
         <LinearLayout
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:layout_weight="1"
-            android:layout_marginStart="14dp">
+            android:padding="14dp">
 
             <TextView
                 android:id="@+id/reg_category"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="CULTURAL FEST"
-                android:textSize="11sp"
+                android:layout_marginTop="0dp"
                 android:textColor="@color/green"
-                android:textStyle="bold" />
+                android:textSize="11sp"
+                android:textStyle="bold"
+                tools:text="CULTURAL FEST" />
 
             <TextView
                 android:id="@+id/reg_title"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Event Title"
-                android:textSize="15sp"
+                android:layout_marginTop="2dp"
                 android:textColor="#222A0C"
-                android:textStyle="bold" />
+                android:textSize="16sp"
+                android:textStyle="bold"
+                tools:text="Event title" />
 
             <TextView
                 android:id="@+id/reg_date"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Date &amp; Location"
+                android:layout_marginTop="6dp"
+                android:textColor="#77765F"
                 android:textSize="12sp"
-                android:textColor="#77765F" />
+                tools:text="Event date" />
+
+            <TextView
+                android:id="@+id/reg_location"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textColor="#77765F"
+                android:textSize="12sp"
+                tools:text="Event location" />
+
+            <TextView
+                android:id="@+id/reg_price"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:textColor="#222A0C"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                tools:text="Free Entry" />
+
+            <TextView
+                android:id="@+id/reg_status"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textColor="@color/green"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                tools:text="Status: Registered" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/reg_btn_qr"
-                android:layout_width="wrap_content"
-                android:layout_height="36dp"
-                android:text="View QR"
-                android:textAllCaps="false"
-                android:textColor="@color/white"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/button_bg"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
-                app:backgroundTint="@null"
-                android:background="@drawable/button_bg"
-                app:cornerRadius="18dp"
-                android:textSize="12sp"
-                android:layout_marginTop="8dp" />
+                android:text="View QR Code"
+                android:textAllCaps="false"
+                android:textColor="@color/white"
+                android:textSize="14sp"
+                app:backgroundTint="@null" />
         </LinearLayout>
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>
+
+
+<!--    https://res.cloudinary.com/tllnlwpz/image/upload/f_auto,q_auto/samples/people/bicycle.jpg-->

@@ -1,6 +1,5 @@
 package com.example.festivehub;
 
-import android.content.Intent;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -11,18 +10,20 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
-import java.util.ArrayList;
+import java.util.List;
 
 public class RegisteredEventAdapter extends RecyclerView.Adapter<RegisteredEventAdapter.ViewHolder> {
 
-    public interface OnEventClickListener {
-        void onEventClick(EventList event);
+    public interface Listener {
+        void onEventClick(JoinedEvent event);
+
+        void onViewQrClick(JoinedEvent event);
     }
 
-    private final ArrayList<EventList> events;
-    private final OnEventClickListener listener;
+    private final List<JoinedEvent> events;
+    private final Listener listener;
 
-    public RegisteredEventAdapter(ArrayList<EventList> events, OnEventClickListener listener) {
+    public RegisteredEventAdapter(List<JoinedEvent> events, Listener listener) {
         this.events = events;
         this.listener = listener;
     }
@@ -36,26 +37,34 @@ public class RegisteredEventAdapter extends RecyclerView.Adapter<RegisteredEvent
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-        EventList event = events.get(position);
-        ImageUtil.loadEventImage(holder.ivImage, event);
-        holder.tvCategory.setText(event.getCategory());
-        holder.tvTitle.setText(event.getTitle());
-        holder.tvDate.setText(event.getDateAndLocation());
+        JoinedEvent event = events.get(position);
 
-        holder.itemView.setOnClickListener(v -> {
-            if (listener != null) {
-                listener.onEventClick(event);
-            }
-        });
+        // ImageUtil works with EventList, so pass it the two image values
+        EventList image = new EventList();
+        image.setImageUrl(event.getImageUrl());
+        image.setImageName(event.getImageName());
+        ImageUtil.loadEventImage(holder.ivImage, image);
 
-        if (holder.btnViewQr != null) {
-            holder.btnViewQr.setOnClickListener(v -> {
-                Intent qrIntent = new Intent(v.getContext(), UserQR.class);
-                qrIntent.putExtra("eventId", event.getId());
-                qrIntent.putExtra("eventTitle", event.getTitle());
-                v.getContext().startActivity(qrIntent);
-            });
-        }
+        // Cards are reused, so every view is set each time
+        setOptional(holder.tvCategory, event.getCategory(), "");
+        holder.tvTitle.setText(event.getTitle().isEmpty() ? "Event" : event.getTitle());
+        setOptional(holder.tvDate, event.getDate(), "📅 ");
+        setOptional(holder.tvLocation, event.getLocation(), "📍 ");
+        setOptional(holder.tvPrice, event.getPrice(), "");
+        holder.tvStatus.setText("Status: " + event.getStatus().label);
+
+        boolean qrAvailable = event.getStatus().qrAvailable;
+        holder.btnViewQr.setEnabled(qrAvailable);
+        holder.btnViewQr.setAlpha(qrAvailable ? 1f : 0.5f);
+
+        holder.itemView.setOnClickListener(v -> listener.onEventClick(event));
+        // The event passed here is this card's own, so each button opens its own QR
+        holder.btnViewQr.setOnClickListener(v -> listener.onViewQrClick(event));
+    }
+
+    private static void setOptional(TextView view, String value, String prefix) {
+        view.setText(value.isEmpty() ? "" : prefix + value);
+        view.setVisibility(value.isEmpty() ? View.GONE : View.VISIBLE);
     }
 
     @Override
@@ -64,9 +73,9 @@ public class RegisteredEventAdapter extends RecyclerView.Adapter<RegisteredEvent
     }
 
     static class ViewHolder extends RecyclerView.ViewHolder {
-        ImageView ivImage;
-        TextView tvCategory, tvTitle, tvDate;
-        Button btnViewQr;
+        final ImageView ivImage;
+        final TextView tvCategory, tvTitle, tvDate, tvLocation, tvPrice, tvStatus;
+        final Button btnViewQr;
 
         ViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -74,6 +83,9 @@ public class RegisteredEventAdapter extends RecyclerView.Adapter<RegisteredEvent
             tvCategory = itemView.findViewById(R.id.reg_category);
             tvTitle = itemView.findViewById(R.id.reg_title);
             tvDate = itemView.findViewById(R.id.reg_date);
+            tvLocation = itemView.findViewById(R.id.reg_location);
+            tvPrice = itemView.findViewById(R.id.reg_price);
+            tvStatus = itemView.findViewById(R.id.reg_status);
             btnViewQr = itemView.findViewById(R.id.reg_btn_qr);
         }
     }

@@ -37,6 +37,8 @@
                 android:textStyle="bold" />
 
             <FrameLayout
+                android:id="@+id/profile_avatar_container"
+                android:contentDescription="Change profile photo"
                 android:layout_width="@dimen/_70sdp"
                 android:layout_height="@dimen/_70sdp"
                 android:layout_marginTop="@dimen/_10sdp">
@@ -45,7 +47,7 @@
                     android:id="@+id/profile_avatar"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:background="@drawable/circle_bg"
+                    android:background="@drawable/profile_avatar_bg"
                     android:gravity="center"
                     android:text="H"
                     android:textColor="@color/green"
@@ -58,7 +60,39 @@
                     android:layout_height="match_parent"
                     android:contentDescription="Profile photo"
                     android:visibility="gone" />
+
+                <ProgressBar
+                    android:id="@+id/profile_photo_progress"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:indeterminateTint="@color/green"
+                    android:padding="@dimen/_14sdp"
+                    android:visibility="gone" />
             </FrameLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/profile_btn_photo"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_4sdp"
+                android:minHeight="48dp"
+                android:text="Upload Photo"
+                android:textAllCaps="false"
+                android:textColor="@color/green"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                app:backgroundTint="@color/white"
+                app:cornerRadius="20dp" />
+
+            <TextView
+                android:id="@+id/profile_photo_status"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:accessibilityLiveRegion="polite"
+                android:gravity="center"
+                android:textColor="@color/white"
+                android:textSize="12sp"
+                android:visibility="gone" />
 
             <TextView
                 android:id="@+id/profile_name"
@@ -77,7 +111,7 @@
                 android:layout_marginTop="2dp"
                 android:text="email"
                 android:textColor="#E8F5E9"
-                android:textSize="@dimen/_13sdp" />
+                android:textSize="@dimen/_11sdp" />
         </LinearLayout>
 
         <!-- Details card -->
@@ -164,7 +198,7 @@
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="20dp"
             android:layout_marginTop="20dp"
-            android:text="My Registered Events"
+            android:text="My Events"
             android:textColor="@color/black"
             android:textSize="16sp"
             android:textStyle="bold" />
@@ -177,9 +211,26 @@
             android:layout_marginTop="12dp"
             android:paddingHorizontal="16dp"
             android:visibility="gone"
-            android:text="You haven't registered for any events yet"
+            android:text="Loading your events..."
             android:textColor="#777777"
             android:textSize="14sp" />
+
+        <!-- "Explore Events" when the list is empty, "Retry" after an error -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/profile_btn_events_action"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="10dp"
+            android:minHeight="48dp"
+            android:paddingHorizontal="28dp"
+            android:text="Explore Events"
+            android:textAllCaps="false"
+            android:textColor="@color/white"
+            android:textStyle="bold"
+            android:visibility="gone"
+            app:backgroundTint="@color/green"
+            app:cornerRadius="14dp" />
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/profile_rv_events"
