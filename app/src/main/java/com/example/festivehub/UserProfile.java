@@ -10,7 +10,6 @@ import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Source;
 
 import java.util.HashMap;
-import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -72,29 +71,9 @@ public final class UserProfile {
             if (!text(doc, ROLE).isEmpty()) {
                 return write(ref, user, null);
             }
-            return findRole(user).continueWithTask(roleTask -> {
-                if (!roleTask.isSuccessful()) {
-                    return Tasks.forException(errorOf(roleTask)); // never guess on an error
-                }
-                return write(ref, user, roleTask.getResult());
-            });
+            // A missing role is always filled with "user". Only an admin makes volunteers.
+            return write(ref, user, "user");
         });
-    }
-
-    // Same rule as the Login fallback. "admin" is never given by the app.
-    private static Task<String> findRole(FirebaseUser user) {
-        String email = user.getEmail();
-        if (email == null) {
-            return Tasks.forResult("user");
-        }
-        return FirebaseFirestore.getInstance().collection("volunteers")
-                .whereEqualTo(EMAIL, email.toLowerCase(Locale.ROOT)).limit(1).get()
-                .continueWithTask(task -> {
-                    if (!task.isSuccessful()) {
-                        return Tasks.forException(errorOf(task));
-                    }
-                    return Tasks.forResult(task.getResult().isEmpty() ? "user" : "volunteer");
-                });
     }
 
     // A transaction re-reads the document just before writing

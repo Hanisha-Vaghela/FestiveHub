@@ -139,39 +139,6 @@
                 android:inputType="textPassword" />
         </com.google.android.material.textfield.TextInputLayout>
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="Register as"
-            android:textColor="#666666"
-            android:textSize="13sp" />
-
-        <FrameLayout
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:layout_marginTop="6dp"
-            android:background="@drawable/auth_spinner_bg">
-
-            <Spinner
-                android:id="@+id/signup_role_spinner"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:background="@android:color/transparent"
-                android:paddingStart="8dp"
-                android:paddingEnd="40dp" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="end|center_vertical"
-                android:layout_marginEnd="16dp"
-                android:importantForAccessibility="no"
-                android:text="▼"
-                android:textColor="#666666"
-                android:textSize="12sp" />
-        </FrameLayout>
-
         <Button
             android:id="@+id/btnSignUp"
             android:layout_width="match_parent"

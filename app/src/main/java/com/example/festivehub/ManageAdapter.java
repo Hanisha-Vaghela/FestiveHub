@@ -67,6 +67,7 @@ public class ManageAdapter extends RecyclerView.Adapter<ManageAdapter.ViewHolder
         holder.tvSubtitle.setVisibility(subtitle.length() == 0 ? View.GONE : View.VISIBLE);
 
         holder.btnEdit.setOnClickListener(v -> listener.onEdit(doc));
+        holder.btnDelete.setText(entity.key.equals("volunteers") ? "Remove" : "Delete");
         holder.btnDelete.setOnClickListener(v -> listener.onDelete(doc));
 
         // "Registered Users" only makes sense for events

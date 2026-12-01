@@ -3,10 +3,8 @@ package com.example.festivehub;
 import android.content.Intent;
 import android.os.Bundle;
 import android.util.Patterns;
-import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
-import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -25,7 +23,6 @@ public class SignUp extends AppCompatActivity {
 
     TextView login;
     EditText name, email, mobilenumber, password, confirmpassword;
-    Spinner roleSpinner;
     Button signupbtn;
     private FirebaseAuth auth;
 
@@ -39,16 +36,9 @@ public class SignUp extends AppCompatActivity {
         mobilenumber = findViewById(R.id.signup_phone);
         password = findViewById(R.id.signup_password);
         confirmpassword = findViewById(R.id.signup_confirm_password);
-        roleSpinner = findViewById(R.id.signup_role_spinner);
         signupbtn = findViewById(R.id.btnSignUp);
         login = findViewById(R.id.signup_login);
         auth = FirebaseAuth.getInstance();
-
-        String[] roles = {"Normal User", "Volunteer"};
-        ArrayAdapter<String> roleAdapter = new ArrayAdapter<>(
-                this, android.R.layout.simple_spinner_item, roles);
-        roleAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        roleSpinner.setAdapter(roleAdapter);
 
         signupbtn.setOnClickListener(view -> {
             String name_text = name.getText().toString().trim();
@@ -103,10 +93,7 @@ public class SignUp extends AppCompatActivity {
                 return;
             }
 
-            String selectedOption = roleSpinner.getSelectedItem().toString();
-            String roleValue = "Volunteer".equals(selectedOption) ? "volunteer" : "user";
-
-            registerUser(name_text, email_text, mobile_text, password_text, roleValue);
+            registerUser(name_text, email_text, mobile_text, password_text);
         });
 
         login.setOnClickListener(view -> {
@@ -115,7 +102,7 @@ public class SignUp extends AppCompatActivity {
         });
     }
 
-    private void registerUser(String nameText, String emailText, String mobileText, String passwordText, String roleValue) {
+    private void registerUser(String nameText, String emailText, String mobileText, String passwordText) {
         signupbtn.setEnabled(false);
         String cleanEmail = emailText.toLowerCase(Locale.ROOT);
 
@@ -130,7 +117,7 @@ public class SignUp extends AppCompatActivity {
                         userData.put(UserProfile.CONTACT, mobileText);
                         userData.put(UserProfile.MOBILE, mobileText); // used by event registration
                         userData.put(UserProfile.IMAGE_URL, "");
-                        userData.put(UserProfile.ROLE, roleValue);
+                        userData.put(UserProfile.ROLE, "user"); // only an admin can change this
                         userData.put(UserProfile.CREATED_AT, FieldValue.serverTimestamp());
 
                         // The Auth UID is the document ID, so each user has only one document
@@ -138,10 +125,7 @@ public class SignUp extends AppCompatActivity {
                                 .document(uid).set(userData)
                                 .addOnSuccessListener(unused -> {
                                     Toast.makeText(SignUp.this, "Account created successfully!", Toast.LENGTH_SHORT).show();
-                                    Class<?> nextScreen = "volunteer".equals(roleValue)
-                                            ? VolunteerHomeScreen.class
-                                            : Home.class;
-                                    Intent intent = new Intent(SignUp.this, nextScreen);
+                                    Intent intent = new Intent(SignUp.this, Home.class);
                                     intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                                     startActivity(intent);
                                     finish();

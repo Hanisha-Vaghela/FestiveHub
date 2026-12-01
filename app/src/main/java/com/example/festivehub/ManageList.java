@@ -57,7 +57,7 @@ public class ManageList extends AppCompatActivity {
         tvBack.setOnClickListener(v -> finish());
 
         btnAdd.setOnClickListener(v -> {
-            Intent intent = new Intent(this, ManageForm.class);
+            Intent intent = new Intent(this, formScreen());
             intent.putExtra("entity", entity.key);
             startActivity(intent);
         });
@@ -65,7 +65,7 @@ public class ManageList extends AppCompatActivity {
         adapter = new ManageAdapter(entity, docs, new ManageAdapter.Listener() {
             @Override
             public void onEdit(DocumentSnapshot doc) {
-                Intent intent = new Intent(ManageList.this, ManageForm.class);
+                Intent intent = new Intent(ManageList.this, formScreen());
                 intent.putExtra("entity", entity.key);
                 intent.putExtra("docId", doc.getId());
                 startActivity(intent);
@@ -116,7 +116,38 @@ public class ManageList extends AppCompatActivity {
         });
     }
 
+    // Volunteers are chosen from registered users, so they have their own form
+    private Class<?> formScreen() {
+        return entity.key.equals("volunteers") ? VolunteerForm.class : ManageForm.class;
+    }
+
+    private void confirmRemoveVolunteer(DocumentSnapshot doc) {
+        String name = ManageAdapter.valueOf(doc, entity.titleKey);
+        String event = ManageAdapter.valueOf(doc, "assignedEvent");
+        new AlertDialog.Builder(this)
+                .setTitle("Remove volunteer assignment?")
+                .setMessage(name + (event.isEmpty() ? "" : " - " + event)
+                        + "\n\nIf this is their only record, they will become a Normal User. "
+                        + "Their account is not deleted.")
+                .setNegativeButton("Cancel", null)
+                .setPositiveButton("Remove", (dialog, which) ->
+                        VolunteerRoles.removeRecord(doc)
+                                .addOnSuccessListener(this, becameUser ->
+                                        Toast.makeText(this, becameUser
+                                                        ? "Removed. They are now a Normal User."
+                                                        : "Assignment removed",
+                                                Toast.LENGTH_LONG).show())
+                                .addOnFailureListener(this, e ->
+                                        Toast.makeText(this, "Remove failed: " + e.getMessage(),
+                                                Toast.LENGTH_LONG).show()))
+                .show();
+    }
+
     private void confirmDelete(DocumentSnapshot doc) {
+        if (entity.key.equals("volunteers")) {
+            confirmRemoveVolunteer(doc);
+            return;
+        }
         String name = ManageAdapter.valueOf(doc, entity.titleKey);
         new AlertDialog.Builder(this)
                 .setTitle("Delete " + entity.singular + "?")
