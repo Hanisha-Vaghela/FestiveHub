@@ -285,6 +285,13 @@ public class VolunteerEventDetails extends AppCompatActivity {
             startActivity(intent);
         });
 
+        // Event photos (assigned volunteers can upload there)
+        findViewById(R.id.volunteer_event_details_btnGallery).setOnClickListener(v -> {
+            Intent intent = new Intent(VolunteerEventDetails.this, EventGallery.class);
+            intent.putExtra("eventId", eventId);
+            startActivity(intent);
+        });
+
         // 2. Open Attendance Records for this specific event
         btnAttendance.setOnClickListener(v -> {
             Intent intent = new Intent(VolunteerEventDetails.this, AttendanceRecordsActivity.class);

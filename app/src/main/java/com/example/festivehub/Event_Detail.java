@@ -92,6 +92,12 @@ public class Event_Detail extends AppCompatActivity {
             }
         });
 
+        findViewById(R.id.eventdetail_btnGallery).setOnClickListener(v -> {
+            Intent intent = new Intent(Event_Detail.this, EventGallery.class);
+            intent.putExtra("eventId", eventId);
+            startActivity(intent);
+        });
+
         btnBackToHome.setOnClickListener(v -> finish());
     }
 

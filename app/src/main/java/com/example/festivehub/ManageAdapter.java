@@ -20,6 +20,8 @@ public class ManageAdapter extends RecyclerView.Adapter<ManageAdapter.ViewHolder
         void onDelete(DocumentSnapshot doc);
 
         void onRegistrations(DocumentSnapshot doc);
+
+        void onGallery(DocumentSnapshot doc);
     }
 
     private final AdminEntity entity;
@@ -70,6 +72,8 @@ public class ManageAdapter extends RecyclerView.Adapter<ManageAdapter.ViewHolder
         // "Registered Users" only makes sense for events
         holder.btnUsers.setVisibility(entity.key.equals("events") ? View.VISIBLE : View.GONE);
         holder.btnUsers.setOnClickListener(v -> listener.onRegistrations(doc));
+        holder.btnGallery.setVisibility(entity.key.equals("events") ? View.VISIBLE : View.GONE);
+        holder.btnGallery.setOnClickListener(v -> listener.onGallery(doc));
     }
 
     @Override
@@ -79,7 +83,7 @@ public class ManageAdapter extends RecyclerView.Adapter<ManageAdapter.ViewHolder
 
     static class ViewHolder extends RecyclerView.ViewHolder {
         TextView tvTitle, tvSubtitle;
-        Button btnEdit, btnDelete, btnUsers;
+        Button btnEdit, btnDelete, btnUsers, btnGallery;
 
         ViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -88,6 +92,7 @@ public class ManageAdapter extends RecyclerView.Adapter<ManageAdapter.ViewHolder
             btnEdit = itemView.findViewById(R.id.manage_row_edit);
             btnDelete = itemView.findViewById(R.id.manage_row_delete);
             btnUsers = itemView.findViewById(R.id.manage_row_users);
+            btnGallery = itemView.findViewById(R.id.manage_row_gallery);
         }
     }
 }

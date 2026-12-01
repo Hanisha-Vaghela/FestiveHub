@@ -152,6 +152,17 @@
                 android:textSize="16sp" />
 
             <Button
+                android:id="@+id/volunteer_event_details_btnGallery"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="12dp"
+                android:backgroundTint="#E8F5E9"
+                android:text="Event Gallery &amp; Upload"
+                android:textAllCaps="false"
+                android:textColor="@color/green"
+                android:textSize="16sp" />
+
+            <Button
                 android:id="@+id/volunteer_event_details_btnAttendance"
                 android:layout_width="match_parent"
                 android:layout_height="52dp"

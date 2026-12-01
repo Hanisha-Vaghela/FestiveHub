@@ -23,6 +23,9 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.FestiveHub">
         <activity
+            android:name=".EventGallery"
+            android:exported="false" />
+        <activity
             android:name=".EditProfile"
             android:exported="false" />
         <activity

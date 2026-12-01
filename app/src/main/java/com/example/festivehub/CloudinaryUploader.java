@@ -12,19 +12,30 @@ import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 
 /**
- * Sends one JPEG to Cloudinary and returns its https link.
+ * Sends one JPEG to Cloudinary and returns its https link and file path.
  * It uses an UNSIGNED upload preset, so the app doesn't need an API key or API secret.
  * Never put the API secret in the app.
  */
 public class CloudinaryUploader {
 
-    // TODO: replace these two values with your own (Cloudinary Console)
+    // From the Cloudinary Console. These are not secrets, but never add the API secret here.
     private static final String CLOUD_NAME = "tllnlwpz";
     private static final String UPLOAD_PRESET = "festivehub_profile";
 
     private static final int CONNECT_TIMEOUT_MS = 20_000;
     private static final int READ_TIMEOUT_MS = 30_000;
     private static final int CHUNK = 8 * 1024;
+
+    /** What Cloudinary saved: the link to show it, and its file path (public ID). */
+    public static class Result {
+        public final String url;
+        public final String filePath;
+
+        Result(String url, String filePath) {
+            this.url = url;
+            this.filePath = filePath;
+        }
+    }
 
     public interface ProgressListener {
         void onProgress(int percent);
@@ -62,8 +73,13 @@ public class CloudinaryUploader {
         if (current != null) current.disconnect();
     }
 
-    /** Runs the upload. Call this on a background thread. */
+    /** Runs the upload and returns the link. Call this on a background thread. */
     public String upload(byte[] jpeg, ProgressListener progress) throws IOException {
+        return uploadFile(jpeg, progress).url;
+    }
+
+    /** Like upload(), but also returns the file path. Call this on a background thread. */
+    public Result uploadFile(byte[] jpeg, ProgressListener progress) throws IOException {
         String boundary = "----FestiveHub" + UUID.randomUUID();
 
         // A "multipart" request: the preset name, then the image file
@@ -71,7 +87,7 @@ public class CloudinaryUploader {
                 + "Content-Disposition: form-data; name=\"upload_preset\"\r\n\r\n"
                 + preset + "\r\n"
                 + "--" + boundary + "\r\n"
-                + "Content-Disposition: form-data; name=\"file\"; filename=\"profile.jpg\"\r\n"
+                + "Content-Disposition: form-data; name=\"file\"; filename=\"photo.jpg\"\r\n"
                 + "Content-Type: image/jpeg\r\n\r\n").getBytes(StandardCharsets.UTF_8);
         byte[] end = ("\r\n--" + boundary + "--\r\n").getBytes(StandardCharsets.UTF_8);
 
@@ -108,7 +124,7 @@ public class CloudinaryUploader {
         }
     }
 
-    private static String parse(int code, String body) throws CloudinaryException {
+    private static Result parse(int code, String body) throws CloudinaryException {
         JSONObject json;
         try {
             json = new JSONObject(body);
@@ -124,7 +140,7 @@ public class CloudinaryUploader {
         if (!url.startsWith("https://")) {
             throw new CloudinaryException("Cloudinary didn't return an image link");
         }
-        return url;
+        return new Result(url, json.optString("public_id"));
     }
 
     private static String read(InputStream stream) throws IOException {

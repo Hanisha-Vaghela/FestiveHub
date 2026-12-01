@@ -83,6 +83,13 @@ public class ManageList extends AppCompatActivity {
                 intent.putExtra("eventTitle", ManageAdapter.valueOf(doc, entity.titleKey));
                 startActivity(intent);
             }
+
+            @Override
+            public void onGallery(DocumentSnapshot doc) {
+                Intent intent = new Intent(ManageList.this, EventGallery.class);
+                intent.putExtra("eventId", doc.getId());
+                startActivity(intent);
+            }
         });
         rvItems.setLayoutManager(new LinearLayoutManager(this));
         rvItems.setAdapter(adapter);

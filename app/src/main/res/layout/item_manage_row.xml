@@ -73,5 +73,17 @@
             android:textSize="13sp"
             android:visibility="gone"
             app:backgroundTint="@null" />
+
+        <Button
+            android:id="@+id/manage_row_gallery"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/_32sdp"
+            android:layout_marginTop="@dimen/_6sdp"
+            android:background="@drawable/edittext_bg"
+            android:text="Event Gallery"
+            android:textColor="@color/black"
+            android:textSize="13sp"
+            android:visibility="gone"
+            app:backgroundTint="@null" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>
