@@ -15,7 +15,17 @@
         android:id="@+id/gallery_item_image"
         android:layout_width="match_parent"
         android:layout_height="160dp"
-        android:contentDescription="Event photo"
-        android:scaleType="centerCrop" />
+        android:scaleType="centerCrop"
+        />
 
+<!--    android:contentDescription="Event photo"-->
+    <TextView
+        android:id="@+id/tvCaption"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:maxLines="2"
+        android:ellipsize="end"
+        android:textSize="13sp"
+        android:textColor="@color/white" />
 </com.google.android.material.card.MaterialCardView>

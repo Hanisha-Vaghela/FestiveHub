@@ -41,7 +41,7 @@ public class EventGallery extends AppCompatActivity implements GalleryUploader.L
 
     private static final int MAX_PICK = 10;
 
-    private TextView tvTitle, tvEmpty, tvStatus;
+    private TextView tvTitle, tvEmpty, tvStatus ;
     private Button btnUpload;
     private ProgressBar progress;
 
@@ -73,6 +73,8 @@ public class EventGallery extends AppCompatActivity implements GalleryUploader.L
         tvStatus = findViewById(R.id.gallery_status);
         btnUpload = findViewById(R.id.gallery_btn_upload);
         progress = findViewById(R.id.gallery_progress);
+
+//        tvCaption = findViewById(R.id.tvCaption);
         findViewById(R.id.gallery_back).setOnClickListener(v -> finish());
 
         db = FirebaseFirestore.getInstance();

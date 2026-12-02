@@ -4,6 +4,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
@@ -44,6 +45,9 @@ public class GalleryAdapter extends RecyclerView.Adapter<GalleryAdapter.ViewHold
                 .error(android.R.drawable.ic_menu_report_image)
                 .into(holder.photo);
         holder.itemView.setOnClickListener(v -> listener.onImageClick(image));
+
+        // Test caption (we will replace this with a real caption later)
+        holder.tvCaption.setText("event Images");
     }
 
     @Override
@@ -53,10 +57,12 @@ public class GalleryAdapter extends RecyclerView.Adapter<GalleryAdapter.ViewHold
 
     static class ViewHolder extends RecyclerView.ViewHolder {
         final ImageView photo;
+        final TextView tvCaption;
 
         ViewHolder(@NonNull View itemView) {
             super(itemView);
             photo = itemView.findViewById(R.id.gallery_item_image);
+            tvCaption = itemView.findViewById(R.id.tvCaption);
         }
     }
 }
