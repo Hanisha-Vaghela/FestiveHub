@@ -125,6 +125,16 @@
                 android:text="Scan QR for Volunteer"
                 android:textColor="@color/black"
                 app:backgroundTint="@null" />
+
+            <Button
+                android:id="@+id/eventdetail_schedule_event"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/edittext_bg"
+                android:text="View Schedule"
+                android:textColor="@color/black"
+                app:backgroundTint="@null" />
         </LinearLayout>
     </LinearLayout>
 

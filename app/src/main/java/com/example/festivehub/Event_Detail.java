@@ -25,7 +25,7 @@ public class Event_Detail extends AppCompatActivity {
 
     ImageView DetailBanner;
     TextView DetailCategory, DetailTitle, DetailDateLocation, DetailPrice, DetailDescription;
-    Button btnConfirmBooking, btnBackToHome, btnvolunteerqr;
+    Button btnConfirmBooking, btnBackToHome, btnvolunteerqr,btnSchedule;
 
     FirebaseFirestore db;
     FirebaseAuth auth;
@@ -51,6 +51,7 @@ public class Event_Detail extends AppCompatActivity {
         btnConfirmBooking = findViewById(R.id.eventdetail_btnConfirmBooking);
         btnBackToHome = findViewById(R.id.eventdetail_btnBackToHome);
         btnvolunteerqr = findViewById(R.id.eventdetail_btnvolunteerqr);
+        btnSchedule = findViewById(R.id.eventdetail_schedule_event);
 
         db = FirebaseFirestore.getInstance();
         auth = FirebaseAuth.getInstance();
@@ -61,6 +62,14 @@ public class Event_Detail extends AppCompatActivity {
             finish();
             return;
         }
+
+        btnSchedule.setOnClickListener(v -> {
+            Intent i = new Intent(this, EventScheduleActivity.class);
+            i.putExtra("eventId", eventId);     // use your existing variable names
+            i.putExtra("eventName", currentEvent != null ? currentEvent.getTitle() : "Event Schedule");
+//            i.putExtra("eventName", eventName);
+            startActivity(i);
+        });
 
         // Third button: normal user -> "My Event QR", volunteer -> "Scan User QR" (see loadRole)
         btnvolunteerqr.setText("My Event QR");
@@ -280,5 +289,7 @@ public class Event_Detail extends AppCompatActivity {
                     updateRegisterButton();
                     Toast.makeText(this, "Failed: " + e.getMessage(), Toast.LENGTH_LONG).show();
                 });
+
+
     }
 }
