@@ -96,6 +96,15 @@
                 android:text="Register for Event"
                 android:textColor="@android:color/white"
                 app:backgroundTint="@null" />
+            <Button
+                android:id="@+id/eventdetail_btnBookmarkReminder"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/edittext_bg"
+                android:text="Bookmark and Set Reminder"
+                android:textColor="@color/green"
+                app:backgroundTint="@null" />
 
             <Button
                 android:id="@+id/eventdetail_btnGallery"

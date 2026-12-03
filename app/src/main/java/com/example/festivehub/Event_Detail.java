@@ -25,7 +25,10 @@ public class Event_Detail extends AppCompatActivity {
 
     ImageView DetailBanner;
     TextView DetailCategory, DetailTitle, DetailDateLocation, DetailPrice, DetailDescription;
-    Button btnConfirmBooking, btnBackToHome, btnvolunteerqr,btnSchedule;
+    Button btnConfirmBooking, btnBackToHome, btnvolunteerqr, btnSchedule;
+    Button btnBookmarkReminder;
+    boolean isBookmarked = false;
+    boolean isReminderOn = false;
 
     FirebaseFirestore db;
     FirebaseAuth auth;
@@ -53,6 +56,12 @@ public class Event_Detail extends AppCompatActivity {
         btnvolunteerqr = findViewById(R.id.eventdetail_btnvolunteerqr);
         btnSchedule = findViewById(R.id.eventdetail_schedule_event);
 
+        // Bookmark & Reminder button
+        btnBookmarkReminder = findViewById(R.id.eventdetail_btnBookmarkReminder);
+        if (btnBookmarkReminder != null) {
+            btnBookmarkReminder.setOnClickListener(v -> toggleBookmarkReminder());
+        }
+
         db = FirebaseFirestore.getInstance();
         auth = FirebaseAuth.getInstance();
 
@@ -65,9 +74,8 @@ public class Event_Detail extends AppCompatActivity {
 
         btnSchedule.setOnClickListener(v -> {
             Intent i = new Intent(this, EventScheduleActivity.class);
-            i.putExtra("eventId", eventId);     // use your existing variable names
+            i.putExtra("eventId", eventId);
             i.putExtra("eventName", currentEvent != null ? currentEvent.getTitle() : "Event Schedule");
-//            i.putExtra("eventName", eventName);
             startActivity(i);
         });
 
@@ -108,6 +116,57 @@ public class Event_Detail extends AppCompatActivity {
         });
 
         btnBackToHome.setOnClickListener(v -> finish());
+    }
+
+    // ---------- Bookmark & Reminder Flag ----------
+
+    private void loadBookmarkState() {
+        FirebaseUser user = auth.getCurrentUser();
+        if (user == null || btnBookmarkReminder == null) return;
+
+        db.collection("users").document(user.getUid())
+                .collection("mySchedule").document(eventId)
+                .get()
+                .addOnSuccessListener(doc -> {
+                    isBookmarked = doc.exists() && Boolean.TRUE.equals(doc.getBoolean("bookmarked"));
+                    isReminderOn = doc.exists() && Boolean.TRUE.equals(doc.getBoolean("reminderFlag"));
+                    updateBookmarkButtonText();
+                });
+    }
+
+    private void toggleBookmarkReminder() {
+        FirebaseUser user = auth.getCurrentUser();
+        if (user == null || currentEvent == null) {
+            Toast.makeText(this, "Please login first", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        // Cycle: Not Bookmarked -> Bookmarked + Reminder ON -> Reminder OFF -> Remove Bookmark
+        if (!isBookmarked) {
+            isBookmarked = true;
+            isReminderOn = true;
+        } else if (isReminderOn) {
+            isReminderOn = false;
+        } else {
+            isBookmarked = false;
+            isReminderOn = false;
+        }
+
+        BookmarkReminderHelper.setBookmarkWithReminder(
+                this, user.getUid(), currentEvent, isBookmarked, isReminderOn,
+                this::updateBookmarkButtonText
+        );
+    }
+
+    private void updateBookmarkButtonText() {
+        if (btnBookmarkReminder == null) return;
+        if (!isBookmarked) {
+            btnBookmarkReminder.setText("Bookmark & Set Reminder");
+        } else if (isReminderOn) {
+            btnBookmarkReminder.setText("Bookmarked • Reminder ON (Tap to Mute)");
+        } else {
+            btnBookmarkReminder.setText("Bookmarked • Reminder OFF (Tap to Remove)");
+        }
     }
 
     // ---------- Role: volunteer gets the scanner, normal user gets own QR ----------
@@ -161,8 +220,10 @@ public class Event_Detail extends AppCompatActivity {
                         finish();
                         return;
                     }
+                    currentEvent.setId(doc.getId()); // Ensure event ID is always set for BookmarkReminderHelper
                     showEvent();
                     checkRegistration();
+                    loadBookmarkState();
                 })
                 .addOnFailureListener(e -> {
                     Toast.makeText(this, "Couldn't load event: " + e.getMessage(), Toast.LENGTH_LONG).show();
@@ -289,7 +350,5 @@ public class Event_Detail extends AppCompatActivity {
                     updateRegisterButton();
                     Toast.makeText(this, "Failed: " + e.getMessage(), Toast.LENGTH_LONG).show();
                 });
-
-
     }
 }
