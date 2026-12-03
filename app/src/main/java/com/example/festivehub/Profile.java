@@ -391,6 +391,8 @@ public class Profile extends AppCompatActivity implements ProfilePhotoUploader.L
         // Return to the existing Home screen, or open it if it isn't already open
         Intent intent = new Intent(this, Home.class);
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+//        clear top use for the back stack gose back to that screen closes every screen so it does not create any copy
+//        singletop reusing the existing home insted of distroying
         startActivity(intent);
         finish();
     }

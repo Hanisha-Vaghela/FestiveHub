@@ -14,9 +14,7 @@ import java.util.Set;
 
 public class ScheduleAdapter extends RecyclerView.Adapter<ScheduleAdapter.ViewHolder> {
 
-    public interface Listener {
-        void onToggleClick(ScheduleItem item, boolean isAlreadyAdded);
-    }
+
 
     private final List<ScheduleItem> items;
     private final Set<String> savedIds; // ids already in My Schedule
@@ -34,7 +32,9 @@ public class ScheduleAdapter extends RecyclerView.Adapter<ScheduleAdapter.ViewHo
         return new ViewHolder(LayoutInflater.from(parent.getContext())
                 .inflate(R.layout.item_schedule, parent, false));
     }
-
+    public interface Listener {
+        void onToggleClick(ScheduleItem item, boolean isAlreadyAdded);
+    }
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         ScheduleItem item = items.get(position);

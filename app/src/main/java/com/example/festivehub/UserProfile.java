@@ -97,6 +97,7 @@ public final class UserProfile {
     }
 
     // Profile fields (except role) that are absent or can be filled from known data
+    //map name and value ne store karse before saving to fire store
     private static Map<String, Object> missingFields(DocumentSnapshot doc, FirebaseUser user) {
         Map<String, Object> changes = new HashMap<>();
         String authEmail = user.getEmail() != null ? user.getEmail() : "";

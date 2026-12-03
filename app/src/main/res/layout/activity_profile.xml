@@ -4,7 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
+    android:layout_height="wrap_content"
     android:background="#F7F9F7"
     android:fillViewport="true"
     tools:context=".Profile">
@@ -235,12 +235,11 @@
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/profile_rv_events"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             android:layout_marginTop="10dp"
-            android:nestedScrollingEnabled="false"
             android:paddingHorizontal="16dp"
             tools:listitem="@layout/item_registered_event" />
-
+<!--        android:nestedScrollingEnabled="false"-->
         <!-- Logout: smaller and quieter than the main buttons -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/profile_btn_logout"

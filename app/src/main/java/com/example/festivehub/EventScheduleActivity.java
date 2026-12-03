@@ -21,6 +21,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public class EventScheduleActivity extends AppCompatActivity {
 
@@ -32,6 +34,8 @@ public class EventScheduleActivity extends AppCompatActivity {
     private FirebaseFirestore db;
     private FirebaseUser user;
     private String eventId, eventName;
+
+    private static final Pattern SLOT = Pattern.compile("^(.*?)\\s+[-–—]\\s+(.*)$");
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -73,17 +77,53 @@ public class EventScheduleActivity extends AppCompatActivity {
     }
 
     // Step 2: load the event schedule
+//    private void loadSchedule() {
+//        db.collection("events").document(eventId).collection("schedule")
+//                .orderBy("order", Query.Direction.ASCENDING)
+//                .get()
+//                .addOnSuccessListener(snap -> {
+//                    items.clear();
+//                    for (DocumentSnapshot d : snap.getDocuments()) {
+//                        ScheduleItem item = d.toObject(ScheduleItem.class);
+//                        if (item != null) {
+//                            item.id = d.getId();
+//                            items.add(item);
+//                        }
+//                    }
+//                    adapter.notifyDataSetChanged();
+//                    tvEmpty.setVisibility(items.isEmpty() ? View.VISIBLE : View.GONE);
+//                })
+//                .addOnFailureListener(e ->
+//                        Toast.makeText(this, "Could not load schedule", Toast.LENGTH_SHORT).show());
+//    }
     private void loadSchedule() {
-        db.collection("events").document(eventId).collection("schedule")
-                .orderBy("order", Query.Direction.ASCENDING)
-                .get()
-                .addOnSuccessListener(snap -> {
+        db.collection("events").document(eventId).get()
+                .addOnSuccessListener(doc -> {
                     items.clear();
-                    for (DocumentSnapshot d : snap.getDocuments()) {
-                        ScheduleItem item = d.toObject(ScheduleItem.class);
-                        if (item != null) {
-                            item.id = d.getId();
+                    String text = doc.getString("schedule");
+                    if (text != null) {
+                        int index = 0;
+                        for (String line : text.split("\\r?\\n")) {
+                            line = line.trim();
+                            if (line.isEmpty()) continue;
+
+                            String time = "";
+                            String activity = line;
+                            Matcher m = SLOT.matcher(line);
+                            if (m.matches()) {
+                                time = m.group(1).trim();
+                                activity = m.group(2).trim();
+                            }
+
+                            ScheduleItem item = new ScheduleItem();
+                            item.id = "slot_" + index;
+                            item.time = time;
+                            item.title = activity;
+                            item.venue = "";
+                            item.description = "";
+                            item.order = index;
                             items.add(item);
+                            index++;
                         }
                     }
                     adapter.notifyDataSetChanged();
